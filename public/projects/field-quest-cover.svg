@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7ba88a"/><stop offset="100%" stop-color="#b5c47a"/></linearGradient>
+  </defs>
+  <rect width="600" height="340" fill="url(#sky)"/>
+  <!-- ground -->
+  <rect y="220" width="600" height="120" fill="#6b8c52"/>
+  <rect y="210" width="600" height="18" fill="#8aaa62" rx="4"/>
+  <!-- pixel hills -->
+  <rect x="40" y="180" width="80" height="40" fill="#7a9e5a" rx="6"/>
+  <rect x="440" y="190" width="100" height="30" fill="#7a9e5a" rx="6"/>
+  <!-- path -->
+  <rect x="120" y="240" width="360" height="12" fill="#c4a65a" rx="2"/>
+  <rect x="100" y="250" width="20" height="12" fill="#c4a65a" rx="1"/>
+  <rect x="480" y="250" width="20" height="12" fill="#c4a65a" rx="1"/>
+  <!-- treasure chest -->
+  <rect x="260" y="140" width="80" height="55" fill="#c38b3c" stroke="#553d29" stroke-width="4" rx="3"/>
+  <rect x="256" y="162" width="88" height="8" fill="#7e532e" stroke="#eed593" stroke-width="1"/>
+  <rect x="290" y="150" width="20" height="14" fill="#eed593" rx="2"/>
+  <!-- sparkles -->
+  <text x="240" y="135" font-size="18" fill="#ffe8a2">✦</text>
+  <text x="348" y="145" font-size="14" fill="#ffe8a2">✦</text>
+  <text x="270" y="118" font-size="12" fill="#fff3bf">✧</text>
+  <!-- pixel girl -->
+  <rect x="180" y="210" width="16" height="10" fill="#51372c"/>
+  <rect x="183" y="220" width="12" height="10" fill="#f1bf91"/>
+  <rect x="179" y="230" width="18" height="14" fill="#769269"/>
+  <rect x="182" y="244" width="6" height="8" fill="#554c45"/>
+  <rect x="192" y="244" width="6" height="8" fill="#554c45"/>
+  <!-- trees -->
+  <text x="30" y="175" font-size="28" fill="#38543b">🌲</text>
+  <text x="520" y="185" font-size="28" fill="#38543b">🌲</text>
+  <text x="550" y="170" font-size="22" fill="#38543b">🌲</text>
+  <!-- title banner -->
+  <rect x="160" y="20" width="280" height="38" fill="#344633" stroke="#e4d09f" stroke-width="2" rx="2"/>
+  <text x="300" y="46" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="#fff2cd">⚔ FIELD QUEST ⚔</text>
+  <!-- map dots -->
+  <circle cx="150" cy="270" r="5" fill="#edcd79" stroke="#b89a5d" stroke-width="1"/>
+  <circle cx="260" cy="270" r="5" fill="#edcd79" stroke="#b89a5d" stroke-width="1"/>
+  <circle cx="370" cy="270" r="5" fill="#edcd79" stroke="#b89a5d" stroke-width="1"/>
+  <circle cx="460" cy="270" r="5" fill="#82956c" stroke="#b89a5d" stroke-width="1"/>
+</svg>

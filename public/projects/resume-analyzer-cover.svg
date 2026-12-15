@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+  <rect width="600" height="340" fill="#1a1a2e"/>
+  <!-- document -->
+  <rect x="180" y="50" width="160" height="210" fill="#f4e5bd" stroke="#8b7a4a" stroke-width="3" rx="3"/>
+  <rect x="195" y="70" width="80" height="8" fill="#c4a65a" rx="1"/>
+  <rect x="195" y="85" width="130" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="95" width="120" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="105" width="110" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="120" width="130" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="130" width="90" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="145" width="60" height="8" fill="#c4a65a" rx="1"/>
+  <rect x="195" y="160" width="130" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="170" width="120" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="185" width="60" height="8" fill="#c4a65a" rx="1"/>
+  <rect x="195" y="200" width="110" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="210" width="100" height="5" fill="#d5c08a" rx="1"/>
+  <rect x="195" y="225" width="80" height="5" fill="#d5c08a" rx="1"/>
+  <!-- AI scan beam -->
+  <rect x="175" y="45" width="170" height="225" fill="none" stroke="#7c4dff" stroke-width="2" stroke-dasharray="6 3" rx="4"/>
+  <rect x="175" y="140" width="170" height="3" fill="#7c4dff" opacity="0.6"/>
+  <!-- analysis panel -->
+  <rect x="380" y="70" width="160" height="180" fill="#252545" stroke="#7c4dff" stroke-width="2" rx="4"/>
+  <text x="395" y="92" font-family="monospace" font-size="9" fill="#7c4dff">ANALYSIS</text>
+  <!-- score bars -->
+  <rect x="395" y="105" width="100" height="8" fill="#1a1a3e" rx="2"/>
+  <rect x="395" y="105" width="82" height="8" fill="#4caf50" rx="2"/>
+  <text x="500" y="113" font-family="monospace" font-size="8" fill="#4caf50">82%</text>
+  <rect x="395" y="122" width="100" height="8" fill="#1a1a3e" rx="2"/>
+  <rect x="395" y="122" width="65" height="8" fill="#ff9800" rx="2"/>
+  <text x="500" y="130" font-family="monospace" font-size="8" fill="#ff9800">65%</text>
+  <rect x="395" y="139" width="100" height="8" fill="#1a1a3e" rx="2"/>
+  <rect x="395" y="139" width="90" height="8" fill="#5baaef" rx="2"/>
+  <text x="500" y="147" font-family="monospace" font-size="8" fill="#5baaef">90%</text>
+  <!-- keywords -->
+  <rect x="395" y="160" width="45" height="14" fill="#7c4dff30" stroke="#7c4dff" stroke-width="1" rx="2"/>
+  <text x="418" y="170" text-anchor="middle" font-family="monospace" font-size="7" fill="#7c4dff">Python</text>
+  <rect x="445" y="160" width="30" height="14" fill="#7c4dff30" stroke="#7c4dff" stroke-width="1" rx="2"/>
+  <text x="460" y="170" text-anchor="middle" font-family="monospace" font-size="7" fill="#7c4dff">AI</text>
+  <rect x="480" y="160" width="40" height="14" fill="#7c4dff30" stroke="#7c4dff" stroke-width="1" rx="2"/>
+  <text x="500" y="170" text-anchor="middle" font-family="monospace" font-size="7" fill="#7c4dff">NLP</text>
+  <rect x="395" y="180" width="55" height="14" fill="#4caf5030" stroke="#4caf50" stroke-width="1" rx="2"/>
+  <text x="423" y="190" text-anchor="middle" font-family="monospace" font-size="7" fill="#4caf50">MATCH ✓</text>
+  <!-- brain icon -->
+  <circle cx="120" cy="160" r="35" fill="none" stroke="#7c4dff" stroke-width="2"/>
+  <circle cx="110" cy="150" r="4" fill="#7c4dff"/>
+  <circle cx="130" cy="150" r="4" fill="#7c4dff"/>
+  <circle cx="120" cy="168" r="4" fill="#7c4dff"/>
+  <line x1="110" y1="150" x2="120" y2="168" stroke="#7c4dff" stroke-width="1.5"/>
+  <line x1="130" y1="150" x2="120" y2="168" stroke="#7c4dff" stroke-width="1.5"/>
+  <line x1="110" y1="150" x2="130" y2="150" stroke="#7c4dff" stroke-width="1.5"/>
+  <!-- title -->
+  <rect x="130" y="10" width="340" height="38" fill="#1a1a2e" stroke="#7c4dff" stroke-width="2" rx="2"/>
+  <text x="300" y="36" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#7c4dff">📄 AI RESUME ANALYZER 📄</text>
+</svg>

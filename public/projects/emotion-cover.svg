@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+  <rect width="600" height="340" fill="#0a1628"/>
+  <!-- camera frame -->
+  <rect x="100" y="55" width="400" height="230" fill="#122240" stroke="#00bcd4" stroke-width="3" rx="6"/>
+  <!-- face detection boxes -->
+  <rect x="160" y="90" width="120" height="140" fill="none" stroke="#00bcd4" stroke-width="2" rx="3"/>
+  <rect x="340" y="100" width="100" height="120" fill="none" stroke="#ff9800" stroke-width="2" rx="3"/>
+  <!-- face 1 - happy -->
+  <circle cx="220" cy="145" r="35" fill="#f1bf91"/>
+  <circle cx="208" cy="138" r="4" fill="#342d2b"/>
+  <circle cx="232" cy="138" r="4" fill="#342d2b"/>
+  <path d="M205 155 Q220 170 235 155" fill="none" stroke="#342d2b" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- label: happy -->
+  <rect x="170" y="230" width="80" height="18" fill="#00bcd430" stroke="#00bcd4" stroke-width="1" rx="2"/>
+  <text x="210" y="243" text-anchor="middle" font-family="monospace" font-size="9" fill="#00bcd4">HAPPY 94%</text>
+  <!-- face 2 - neutral -->
+  <circle cx="390" cy="140" r="28" fill="#d4a67a"/>
+  <circle cx="380" cy="134" r="3" fill="#342d2b"/>
+  <circle cx="400" cy="134" r="3" fill="#342d2b"/>
+  <line x1="378" y1="150" x2="402" y2="150" stroke="#342d2b" stroke-width="2" stroke-linecap="round"/>
+  <!-- label: neutral -->
+  <rect x="345" y="222" width="80" height="18" fill="#ff980030" stroke="#ff9800" stroke-width="1" rx="2"/>
+  <text x="385" y="235" text-anchor="middle" font-family="monospace" font-size="9" fill="#ff9800">NEUTRAL 78%</text>
+  <!-- emotion meter sidebar -->
+  <rect x="510" y="70" width="70" height="200" fill="#0d1a30" stroke="#00bcd4" stroke-width="1" rx="3"/>
+  <text x="545" y="88" text-anchor="middle" font-family="monospace" font-size="7" fill="#00bcd4">EMOTIONS</text>
+  <rect x="520" y="98" width="50" height="6" fill="#4caf50" rx="1"/>
+  <text x="520" y="115" font-family="monospace" font-size="6" fill="#aaa">Happy</text>
+  <rect x="520" y="122" width="30" height="6" fill="#ff9800" rx="1"/>
+  <text x="520" y="139" font-family="monospace" font-size="6" fill="#aaa">Neutral</text>
+  <rect x="520" y="146" width="15" height="6" fill="#f44336" rx="1"/>
+  <text x="520" y="163" font-family="monospace" font-size="6" fill="#aaa">Sad</text>
+  <rect x="520" y="170" width="10" height="6" fill="#9c27b0" rx="1"/>
+  <text x="520" y="187" font-family="monospace" font-size="6" fill="#aaa">Angry</text>
+  <rect x="520" y="194" width="20" height="6" fill="#2196f3" rx="1"/>
+  <text x="520" y="211" font-family="monospace" font-size="6" fill="#aaa">Surprise</text>
+  <!-- webcam indicator -->
+  <circle cx="120" cy="72" r="5" fill="#f44336"/>
+  <text x="132" y="76" font-family="monospace" font-size="8" fill="#f44336">REC</text>
+  <!-- neural network dots -->
+  <circle cx="50" cy="120" r="4" fill="#00bcd4" opacity="0.5"/>
+  <circle cx="40" cy="180" r="3" fill="#00bcd4" opacity="0.3"/>
+  <circle cx="55" cy="240" r="4" fill="#00bcd4" opacity="0.4"/>
+  <line x1="50" y1="120" x2="40" y2="180" stroke="#00bcd4" stroke-width="1" opacity="0.3"/>
+  <line x1="40" y1="180" x2="55" y2="240" stroke="#00bcd4" stroke-width="1" opacity="0.3"/>
+  <!-- title -->
+  <rect x="120" y="8" width="360" height="38" fill="#0a1628" stroke="#00bcd4" stroke-width="2" rx="2"/>
+  <text x="300" y="33" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#00bcd4">🎭 REAL-TIME EMOTION DETECTION 🎭</text>
+</svg>

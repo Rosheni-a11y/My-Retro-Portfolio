@@ -1,177 +1,127 @@
-import { useEffect, useRef, useState, type TouchEvent } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Award, BookOpen, Mountain, X, Menu } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, Github, GraduationCap, Mail, MapPin, Phone, RotateCcw, ScrollText, Sparkles, Wrench, X } from 'lucide-react';
 import { achievements, certifications, contacts, education, profile, projects, skills } from './portfolio-data';
+import type { Project } from './portfolio-data';
 
-type SlideId = 'home' | 'profile' | 'projects' | 'skills' | 'awards' | 'contact';
-type SlideLink = { id: SlideId; label: string };
-const slides: SlideLink[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'profile', label: 'About' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'awards', label: 'Achievements' },
-  { id: 'contact', label: 'Contact' },
+type StopId = 'about' | 'experience' | 'projects' | 'skills' | 'achievements' | 'certifications' | 'contact' | 'resume';
+type Stop = { id: StopId; name: string; subtitle: string; icon: string; x: number; y: number };
+const stops: Stop[] = [
+  { id: 'about', name: 'Origin Cove', subtitle: 'Who is the explorer?', icon: '♙', x: 170, y: 49 },
+  { id: 'experience', name: 'Workshop Harbor', subtitle: 'A first real-world quest', icon: '⚒', x: 490, y: 76 },
+  { id: 'projects', name: "Maker’s Grove", subtitle: 'Artifacts built along the way', icon: '⚙', x: 810, y: 41 },
+  { id: 'skills', name: "Toolkeeper’s Camp", subtitle: "What’s in the backpack?", icon: '✦', x: 1130, y: 72 },
+  { id: 'achievements', name: 'Hall of Banners', subtitle: 'Rare discoveries', icon: '★', x: 1450, y: 39 },
+  { id: 'certifications', name: 'Archive Ruins', subtitle: 'Proof of learning', icon: '◇', x: 1770, y: 70 },
+  { id: 'contact', name: 'Message Beacon', subtitle: 'Choose the next quest', icon: '✉', x: 2090, y: 43 },
+  { id: 'resume', name: 'The Grand Chest', subtitle: "The explorer’s résumé", icon: '♛', x: 2410, y: 72 },
 ];
-const scenes = [
-  { name: 'Golden Hour', src: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_081127_0992a171-d3c6-4978-8213-0ec5df8b6d63.mp4' },
-  { name: 'Still Water', src: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_092026_dd05b805-ea0f-40b2-8c52-332b88502592.mp4' },
-  { name: 'Deep Woods', src: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_081042_df7202bf-bd80-4b2b-bbc6-1f09ba2870e9.mp4' },
-  { name: 'Quiet Dawn', src: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_080959_4cac5234-3573-464e-a5b7-76b94b8a7d61.mp4' },
+const skillRooms = [
+  { name: 'AI & Data', categories: ['Data Science & ML', 'AI & NLP'], icon: '✧' },
+  { name: 'Build & Develop', categories: ['Frontend', 'Backend'], icon: '⚒' },
+  { name: 'Languages', categories: ['Programming Languages'], icon: '⌘' },
+  { name: 'Tools & Platforms', categories: ['Databases', 'Tools & DevOps', 'Cloud & Deployment'], icon: '◇' },
 ];
-const sceneBySlide: Record<SlideId, number> = { home: 0, profile: 1, projects: 2, skills: 3, awards: 3, contact: 3 };
-const overlayImage = 'https://soft-zoom-63098134.figma.site/_assets/v11/0b4a435b2df2747593c43d7a1c9b4578f7d8d90c.png';
 
 function App() {
-  const [activeSlide, setActiveSlide] = useState<SlideId>('home');
-  const [projectIndex, setProjectIndex] = useState(0);
-  const [activeScene, setActiveScene] = useState(0);
-  const [changingScene, setChangingScene] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [visited, setVisited] = useState<SlideId[]>([]);
-  const switchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const touchStart = useRef<number | null>(null);
-  const activeIndex = slides.findIndex((slide) => slide.id === activeSlide);
-  const featured = projects[projectIndex];
+  const [screen, setScreen] = useState<'intro' | 'map' | 'chapter' | 'complete'>('intro');
+  const [activeStop, setActiveStop] = useState(0);
+  const [playerAt, setPlayerAt] = useState(-1);
+  const [visited, setVisited] = useState<number[]>([]);
+  const [walking, setWalking] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stop = stops[activeStop];
+  const cameraX = playerAt >= 0 && playerAt !== activeStop ? (stops[playerAt].x + stop.x) / 2 : stop.x;
+  const explorer = playerAt >= 0 ? stops[playerAt] : { x: 60, y: 75 };
 
-  useEffect(() => () => { if (switchTimer.current) clearTimeout(switchTimer.current); }, []);
-  useEffect(() => { setActiveScene(sceneBySlide[activeSlide]); }, [activeSlide]);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setMenuOpen(false); return; }
-      if (menuOpen) return;
-      const target = event.target as HTMLElement;
-      if (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      if (event.key === 'ArrowRight' && activeSlide === 'projects' && target.closest('.project-slide')) {
-        setProjectIndex((index) => (index + 1) % projects.length);
-        return;
-      }
-      if (event.key === 'ArrowLeft' && activeSlide === 'projects' && target.closest('.project-slide')) {
-        setProjectIndex((index) => (index + projects.length - 1) % projects.length);
-        return;
-      }
-      if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); goToIndex(activeIndex + 1); }
-      if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); goToIndex(activeIndex - 1); }
+      if (screen === 'map' && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); discover(activeStop); }
+      if (screen === 'chapter' && event.key === 'Escape') { setSelectedProject(null); setScreen('map'); }
+      if (screen === 'complete' && event.key.toLowerCase() === 'r') restart();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeIndex, activeSlide, menuOpen]);
+  });
 
-  const goToIndex = (index: number) => {
-    const next = Math.max(0, Math.min(slides.length - 1, index));
-    const id = slides[next].id;
-    setActiveSlide(id);
-    setVisited((list) => list.includes(id) ? list : [...list, id]);
-    setMenuOpen(false);
-  };
-  const goTo = (id: SlideId) => goToIndex(slides.findIndex((slide) => slide.id === id));
-  const changeScene = (index: number) => {
-    if (changingScene || index === activeScene) return;
-    setActiveScene(index);
-    setChangingScene(true);
-    switchTimer.current = setTimeout(() => setChangingScene(false), 1000);
-  };
-  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => { touchStart.current = event.touches[0]?.clientX ?? null; };
-  const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    if (touchStart.current === null) return;
-    const delta = (event.changedTouches[0]?.clientX ?? touchStart.current) - touchStart.current;
-    if (Math.abs(delta) > 55) goToIndex(activeIndex + (delta < 0 ? 1 : -1));
-    touchStart.current = null;
-  };
-  const progress = Math.min(100, profile.xp);
-  const showSlide = (id: SlideId) => activeSlide === id;
+  function discover(index: number) {
+    if (index !== activeStop || screen !== 'map' || walking) return;
+    setPlayerAt(index);
+    setWalking(true);
+    timer.current = setTimeout(() => { setVisited((old) => old.includes(index) ? old : [...old, index]); setWalking(false); setScreen('chapter'); }, 760);
+  }
+  function continueJourney() {
+    setVisited((old) => old.includes(activeStop) ? old : [...old, activeStop]);
+    if (activeStop === stops.length - 1) { setScreen('complete'); return; }
+    const next = activeStop + 1;
+    setActiveStop(next);
+    setScreen('map');
+  }
+  function restart() {
+    if (timer.current) clearTimeout(timer.current);
+    setVisited([]); setActiveStop(0); setPlayerAt(-1); setSelectedProject(null); setWalking(false); setScreen('intro');
+  }
 
-  return (
-    <main className="portfolio-shell">
-      <div className="scene-stack" aria-hidden="true">
-        {scenes.map((scene, index) => <video key={scene.name} className={`scene-video ${activeScene === index ? 'scene-visible' : ''}`} src={scene.src} autoPlay muted loop playsInline preload={index === 0 ? 'auto' : 'metadata'} />)}
-      </div>
-      <img className="dream-overlay" src={overlayImage} alt="" aria-hidden="true" />
-      <div className="scene-shade" aria-hidden="true" />
+  return <main className="game-shell">
+    <header className="game-hud">
+      <button className="wordmark" type="button" onClick={restart} aria-label="Restart treasure hunt"><span className="wordmark-gem">{'✦'}</span><span>ROSHENI'S<br /><b>FIELD QUEST</b></span></button>
+      <div className="hud-center"><span className="hud-eyebrow">THE LOST PORTFOLIO MAP</span><strong>{visited.filter((index) => index < 7).length} <i>/</i> 7 treasures found</strong><div className="hud-meter"><i style={{ width: `${Math.min(100, visited.filter((index) => index < 7).length / 7 * 100)}%` }} /></div></div>
+      <button className="map-chip" type="button" onClick={() => { setSelectedProject(null); setScreen('map'); }}><span>MAP</span><b>{'◉'}</b></button>
+    </header>
 
-      <div className="page-content">
-        <header className="topbar">
-          <button className="identity" type="button" onClick={() => goTo('profile')} aria-label="Open Rosheni's profile">
-            <span className="identity-photo"><img src="/profile.png" alt="" /><i>03</i></span>
-            <span className="identity-text"><strong>{profile.handle}</strong><small>LVL {String(profile.level).padStart(2, '0')} · AI EXPLORER</small></span>
-          </button>
-          <nav className="desktop-nav liquid-glass" aria-label="Portfolio sections">
-            {slides.slice(0, 5).map(({ id, label }) => <button type="button" key={id} className={`nav-link ${activeSlide === id ? 'nav-link-active' : ''}`} aria-current={activeSlide === id ? 'page' : undefined} onClick={() => goTo(id)}>{label}</button>)}
-            <button type="button" className={`nav-link ${activeSlide === 'contact' ? 'nav-link-active' : ''}`} aria-current={activeSlide === 'contact' ? 'page' : undefined} onClick={() => goTo('contact')}>Contact</button>
-            <a className="resume-link" href="/ROSHENI_BOLONNE_CV.pdf" target="_blank" rel="noreferrer">Resume <ArrowUpRight size={13} /></a>
-          </nav>
-          <button className="mobile-toggle liquid-glass" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
-            <Menu className={`toggle-icon ${menuOpen ? 'toggle-away' : ''}`} size={20} /><X className={`toggle-icon ${menuOpen ? '' : 'toggle-away'}`} size={20} />
-          </button>
-        </header>
-
-        <div className="slides-viewport" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-          <div className="slide-track" style={{ transform: `translateX(-${activeIndex * (100 / slides.length)}%)` }}>
-            <section className={`content-slide home-slide ${showSlide('home') ? 'content-slide-active' : ''}`} aria-hidden={!showSlide('home')}>
-              <div className="hero-main">
-                <div className={`hero-copy ${activeScene === 2 ? 'deep-woods' : ''}`}>
-                  <div className="level-badge liquid-glass"><span className="badge-star">✦</span><span>LEVEL {String(profile.level).padStart(2, '0')} · AI EXPLORER</span><i /><span>{profile.xp} XP</span></div>
-                  <h1>Turning curiosity<br />into <em>neural nets.</em></h1>
-                  <p className="hero-role">{profile.title}</p>
-                  <p className="hero-tagline">“{profile.tagline}”</p>
-                  <div className="hero-actions">
-                    <button className="primary-action" type="button" tabIndex={showSlide('home') ? 0 : -1} onClick={() => goTo('projects')}>Explore my quests <ArrowUpRight size={16} /></button>
-                    <button className="secondary-action" type="button" tabIndex={showSlide('home') ? 0 : -1} onClick={() => goTo('profile')}><span className="play-symbol">▶</span> Meet Rosheni</button>
-                  </div>
-                  <div className="xp-block"><div className="xp-label"><span>PLAYER XP</span><span>{progress} / 100</span></div><div className="xp-track"><span style={{ width: `${progress}%` }} /></div></div>
-                </div>
-                <button className="featured-quest liquid-glass" type="button" tabIndex={showSlide('home') ? 0 : -1} onClick={() => { setProjectIndex(0); goTo('projects'); }}>
-                  <span className="quest-topline"><span><i /> MAIN QUEST · FEATURED PROJECT</span><span className="quest-arrow"><ArrowUpRight size={17} /></span></span>
-                  <span className="quest-art"><span className="art-halo" /><span className="art-sun" /><span className="art-horizon" /><span className="art-water" /><span className="art-label">LUMORA<br /><small>FIND YOUR FOCUS</small></span><span className="art-meta">01 / 05 QUESTS</span></span>
-                  <span className="quest-info"><span><strong>Lumora</strong><small>Mindfulness · Focus · Digital wellbeing</small></span><span className="quest-status">IN PROGRESS</span></span>
-                </button>
-              </div>
-              <section className="hero-skills" aria-label="Areas of focus"><span className="focus-label"><span className="focus-mark" /> AREAS OF FOCUS</span><div className="focus-tags">{profile.tags.slice(0, 4).map((tag) => <button type="button" key={tag} tabIndex={showSlide('home') ? 0 : -1} onClick={() => goTo('skills')}>{tag}</button>)}</div><button className="more-tags" type="button" tabIndex={showSlide('home') ? 0 : -1} onClick={() => goTo('skills')}>+{profile.tags.length - 4} <span>more</span></button></section>
-            </section>
-
-            <section className={`content-slide section-slide ${showSlide('profile') ? 'content-slide-active' : ''}`} aria-hidden={!showSlide('profile')}>
-              <div className="section-inner about-slide">
-                <div className="section-heading"><span className="section-kicker">PLAYER PROFILE · LEVEL {String(profile.level).padStart(2, '0')}</span><h2>About <em>Rosheni.</em></h2><p>{profile.title}</p></div>
-                <div className="about-layout"><div className="about-photo"><img src="/profile.png" alt="Rosheni Bolonne" /><span className="photo-level">LVL {profile.level} · {profile.xp} XP</span></div><div className="about-copy"><p>{profile.bio}</p><blockquote>“{profile.tagline}”</blockquote><span className="location-line">{profile.location}</span></div></div>
-                <div className="education-row">{education.map((item) => <article key={item.title}><small>{item.period}</small><strong>{item.title}</strong><span>{item.place}</span><i>{item.detail}</i></article>)}</div>
-              </div>
-            </section>
-
-            <section className={`content-slide section-slide ${showSlide('projects') ? 'content-slide-active' : ''}`} aria-hidden={!showSlide('projects')}>
-              <div className="section-inner project-slide">
-                <div className="section-heading compact-heading"><span className="section-kicker">QUEST LOG · {projects.length} MISSIONS</span><h2>Projects & <em>quests.</em></h2></div>
-                <div className="project-slide-grid"><aside className="project-list" aria-label="Choose a project">{projects.map((project, index) => <button type="button" key={project.id} aria-pressed={projectIndex === index} tabIndex={showSlide('projects') ? 0 : -1} className={`project-list-item ${projectIndex === index ? 'project-list-active' : ''}`} onClick={() => setProjectIndex(index)}><span className="project-index">{String(index + 1).padStart(2, '0')}</span><span><strong>{project.name}</strong><small>{project.sub}</small></span><ArrowUpRight size={14} /></button>)}</aside><article className="project-detail"><span className="project-status"><i /> {featured.status}</span><h3>{featured.name}</h3><p className="project-subtitle">{featured.sub}</p><p className="project-description">{featured.desc}</p><div className="tech-tags">{featured.tech.map((tech) => <span key={tech}>{tech}</span>)}</div>{featured.link ? <a className="project-github" href={featured.link} target="_blank" rel="noreferrer" tabIndex={showSlide('projects') ? 0 : -1}><span>⌘</span> VIEW SOURCE ON GITHUB <ArrowUpRight size={14} /></a> : <span className="project-github project-note">✦ Featured in this portfolio</span>}<div className="project-controls"><button type="button" aria-label="Previous project" tabIndex={showSlide('projects') ? 0 : -1} onClick={() => setProjectIndex((index) => (index + projects.length - 1) % projects.length)}><ArrowLeft size={16} /></button><span>SELECT A QUEST · {String(projectIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span><button type="button" aria-label="Next project" tabIndex={showSlide('projects') ? 0 : -1} onClick={() => setProjectIndex((index) => (index + 1) % projects.length)}><ArrowRight size={16} /></button></div></article></div>
-              </div>
-            </section>
-
-            <section className={`content-slide section-slide ${showSlide('skills') ? 'content-slide-active' : ''}`} aria-hidden={!showSlide('skills')}>
-              <div className="section-inner skills-slide"><div className="section-heading compact-heading"><span className="section-kicker">PLAYER LOADOUT · SKILLS</span><h2>The skill <em>tree.</em></h2><p>Experience levels as listed in Rosheni’s portfolio.</p></div><div className="skill-categories">{skills.map((group) => <article className="skill-category" key={group.category}><h3>{group.category}</h3>{group.items.map(([name, score]) => <div className="skill-row" key={name}><span>{name}</span><span className="skill-meter"><i style={{ width: `${score}%` }} /></span><b>{score}</b></div>)}</article>)}</div></div>
-            </section>
-
-            <section className={`content-slide section-slide ${showSlide('awards') ? 'content-slide-active' : ''}`} aria-hidden={!showSlide('awards')}>
-              <div className="section-inner awards-slide"><div className="section-heading compact-heading"><span className="section-kicker">BADGES · TRAINING</span><h2>Achievements & <em>learning.</em></h2></div><div className="awards-panel-content"><section className="awards-section"><h3><Award size={15} /> BADGES EARNED</h3>{achievements.map((item) => <article className="award-card" key={item.name}><span className={`rarity rarity-${item.rarity.toLowerCase()}`}>{item.rarity}</span><div><strong>{item.name}</strong><p>{item.detail}</p></div></article>)}</section><section className="awards-section"><h3><BookOpen size={15} /> CERTIFICATIONS</h3>{certifications.map((item) => <article className="cert-card" key={item.name}><span className="cert-year">{item.year}</span><div><strong>{item.name}</strong><p>{item.issuer}</p></div></article>)}</section></div></div>
-            </section>
-
-            <section className={`content-slide section-slide ${showSlide('contact') ? 'content-slide-active' : ''}`} aria-hidden={!showSlide('contact')}>
-              <div className="section-inner contact-slide"><div className="section-heading"><span className="section-kicker">NEXT QUEST · OPEN INVITATION</span><h2>Let’s make<br /><em>something matter.</em></h2><p>Open to connecting, sharing ideas, and building what’s next.</p></div><div className="contact-side"><div className="contact-cards">{contacts.map((contact) => <a className="contact-card" key={contact.label} href={contact.href} target={contact.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"><span>{contact.label}</span><strong>{contact.value}</strong><ArrowUpRight size={15} /></a>)}</div><a className="resume-download" href="/ROSHENI_BOLONNE_CV.pdf" target="_blank" rel="noreferrer">OPEN ROSHENI’S RESUME <ArrowUpRight size={14} /></a></div></div>
-            </section>
-          </div>
+    <section className={`map-screen ${screen === 'chapter' || screen === 'complete' ? 'map-screen-covered' : ''}`} aria-label="Treasure hunt map">
+      <div className="map-topnote"><span className="map-compass">N</span><span>{screen === 'intro' ? "A JOURNEY THROUGH ROSHENI’S WORLD" : walking ? 'YOUR EXPLORER IS ON THE MOVE…' : `NEXT CLUE · ${stop.name.toUpperCase()}`}</span><span className="map-coordinate">MAP 01 · SRI LANKA</span></div>
+      <div className="map-window">
+        <div className="map-world" style={{ transform: `translateX(calc(50vw - ${cameraX}px))` }}>
+          <svg className="map-road" viewBox="0 0 2600 700" preserveAspectRatio="none" aria-hidden="true"><path className="road-shadow" d="M170 343 C320 343 345 536 490 536 S666 287 810 287 S987 508 1130 508 S1307 273 1450 273 S1625 494 1770 494 S1947 301 2090 301 S2266 508 2410 508"/><path className="road-dashes" d="M170 343 C320 343 345 536 490 536 S666 287 810 287 S987 508 1130 508 S1307 273 1450 273 S1625 494 1770 494 S1947 301 2090 301 S2266 508 2410 508"/></svg>
+          <div className="map-river"/><div className="map-hill hill-a"/><div className="map-hill hill-b"/><div className="map-forest forest-a">{'♣　♣　♣'}</div><div className="map-forest forest-b">{'♣　♣　♣　♣'}</div><div className="map-landmark landmark-a">{'⌂'}<small>OLD MILL</small></div><div className="map-landmark landmark-b">{'♜'}<small>WATCHTOWER</small></div><div className="map-landmark landmark-c">{'⌂'}<small>RUINED ARCHIVE</small></div>
+          {stops.map((item, index) => {
+            const found = visited.includes(index);
+            const available = index === activeStop && screen !== 'intro';
+            const locked = !found && !available;
+            return <button type="button" key={item.id} className={`map-stop ${available ? 'stop-available' : ''} ${found ? 'stop-found' : ''} ${locked ? 'stop-locked' : ''} ${walking && index === activeStop ? 'stop-being-opened' : ''}`} style={{ left: item.x, top: `${item.y}%` }} disabled={!available || walking} onClick={() => discover(index)} aria-label={`${found ? 'Found' : locked ? 'Locked' : 'Discover'} ${item.name}: ${item.subtitle}`}>
+              <span className="stop-shadow"/><span className="stop-pin" aria-hidden="true"/><span className="chest-icon">{found ? <Check size={23}/> : locked ? <span className="lock-glyph">{'▣'}</span> : item.icon}</span><span className="stop-name">{item.name}</span><span className="stop-subtitle">{found ? 'TREASURE FOUND' : locked ? 'LOCKED' : 'TAP TO DISCOVER'}</span>
+            </button>;
+          })}
+          <div className={`pixel-girl ${walking ? 'girl-walking' : ''}`} style={{ left: explorer.x - 35, top: `calc(${explorer.y}% + 49px)` }} aria-label="Rosheni's pixel explorer character"><span className="girl-hair"/><span className="girl-face"/><span className="girl-body"/><span className="girl-pack"/><span className="girl-legs"/><span className="girl-shadow"/></div>
+          <div className="map-sea-label sea-one">THE CURIOSITY SEA</div><div className="map-sea-label sea-two">A/L BIOLOGY {'→'} TECH</div>
         </div>
-
-        <footer className="bottom-bar">
-          <div className="scene-control"><span className="scene-control-title"><Mountain size={13} /> PICK YOUR WORLD</span><div className="scene-switcher" role="group" aria-label="Change the background scene">{scenes.map((scene, index) => <button type="button" key={scene.name} aria-pressed={activeScene === index} className={`scene-choice ${activeScene === index ? 'scene-choice-active' : ''}`} onClick={() => changeScene(index)}>{scene.name}</button>)}</div></div>
-          <div className="slide-controls"><button type="button" className="slide-arrow" aria-label="Previous slide" disabled={activeIndex === 0} onClick={() => goToIndex(activeIndex - 1)}><ArrowLeft size={15} /></button><span className="slide-count">{String(activeIndex + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')} <i /> {slides[activeIndex].label.toUpperCase()} <small>· {visited.length} VISITED</small></span><button type="button" className="slide-arrow" aria-label="Next slide" disabled={activeIndex === slides.length - 1} onClick={() => goToIndex(activeIndex + 1)}><ArrowRight size={15} /></button></div>
-        </footer>
       </div>
+      <div className="map-bottom"><div className="map-legend"><span><i className="legend-open"/> NEXT TREASURE</span><span><i className="legend-found"/> DISCOVERED</span><span><i className="legend-locked"/> AHEAD</span></div><div className="map-hint">{screen === 'intro' ? 'PRESS START TO BEGIN YOUR QUEST' : 'FOLLOW THE DOTTED TRAIL · TAP THE GLOWING CHEST'}</div><div className="map-controls"><span>REGION {String(activeStop + 1).padStart(2,'0')} / 08</span></div></div>
+      {screen === 'intro' && <div className="intro-overlay"><div className="intro-scroll"><span className="intro-kicker"><Sparkles size={13}/> AN INTERACTIVE PORTFOLIO ADVENTURE</span><h1>A curious mind.<br/><em>A map full of stories.</em></h1><p>Join Rosheni on a pixel-art expedition. Find seven treasures{'—'}each one reveals a chapter of her journey. The final chest holds her r{'é'}sum{'é'}.</p><button type="button" className="game-button game-button-gold" onClick={() => setScreen('map')}>START THE HUNT <ArrowRight size={16}/></button><small>NO DOWNLOAD NEEDED · DESKTOP & MOBILE</small></div><span className="intro-deco deco-a">{'✦'}</span><span className="intro-deco deco-b">{'✧'}</span></div>}
+      {walking && <div className="walk-caption" role="status">Rosheni is travelling to {stop.name}{'…'}</div>}
+    </section>
 
-      <div className={`mobile-menu ${menuOpen ? 'mobile-menu-open' : ''}`} aria-hidden={!menuOpen}>
-        <button className="menu-backdrop" type="button" aria-label="Close menu" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
-        <nav className="mobile-menu-panel" aria-label="Mobile portfolio navigation">
-          {slides.map(({ id, label }, index) => <button type="button" key={id} className="mobile-menu-link" tabIndex={menuOpen ? 0 : -1} style={{ transitionDelay: menuOpen ? `${100 + index * 45}ms` : '0ms' }} onClick={() => goTo(id)}><span>0{index + 1}</span>{label}<ArrowRight size={15} /></button>)}
-          <a className="mobile-resume" href="/ROSHENI_BOLONNE_CV.pdf" target="_blank" rel="noreferrer" tabIndex={menuOpen ? 0 : -1}>Download Resume <ArrowUpRight size={16} /></a>
-        </nav>
-      </div>
-    </main>
-  );
+    {screen === 'chapter' && <section className="chapter-screen" aria-live="polite"><header className="chapter-top"><span className="chapter-stamp">TREASURE {String(activeStop + 1).padStart(2,'0')} / 08</span><button className="chapter-map-button" type="button" onClick={() => setScreen('map')}><X size={15}/> RETURN TO MAP</button></header><div className="chapter-content"><div className="chapter-title-row"><div className="chapter-gem">{stop.icon}</div><div><span className="chapter-eyebrow">TREASURE UNLOCKED · {stop.name.toUpperCase()}</span><h1>{stop.id === 'resume' ? 'The Grand Treasure' : chapterTitle(stop.id)}</h1><p>{stop.id === 'resume' ? "The complete record of the journey—ready to take with you." : stop.subtitle}</p></div></div><ChapterBody id={stop.id} onOpenProject={setSelectedProject}/><footer className="chapter-footer"><span className="found-note"><Sparkles size={14}/> {stop.id === 'resume' ? 'THE LAST CHEST IS OPEN' : 'TREASURE ADDED TO YOUR JOURNAL'}</span><button className="game-button game-button-gold" type="button" onClick={stop.id === 'resume' ? () => window.open('/ROSHENI_BOLONNE_CV.pdf','_blank','noopener,noreferrer') : continueJourney}>{stop.id === 'resume' ? "OPEN ROSHENI’S RÉSUMÉ" : 'CONTINUE THE JOURNEY'} {stop.id === 'resume' ? <ArrowUpRight size={16}/> : <ArrowRight size={16}/>}</button>{stop.id === 'resume' && <button className="finish-button" type="button" onClick={continueJourney}>FINISH ADVENTURE <Check size={14}/></button>}</footer></div></section>}
+    {screen === 'chapter' && selectedProject && <ProjectPage project={selectedProject} onBack={() => setSelectedProject(null)}/>}
+    {screen === 'complete' && <section className="complete-screen"><div className="complete-card"><div className="complete-crown">{'♛'}</div><span className="chapter-eyebrow">QUEST COMPLETE · ALL TREASURES FOUND</span><h1>The map was only<br/><em>the beginning.</em></h1><p>Thanks for exploring Rosheni's journey. The r{'é'}sum{'é'} is yours to keep.</p><div className="complete-actions"><a className="game-button game-button-gold" href="/ROSHENI_BOLONNE_CV.pdf" target="_blank" rel="noreferrer">OPEN R{'É'}SUM{'É'} <ArrowUpRight size={16}/></a><button className="game-button game-button-quiet" type="button" onClick={restart}><RotateCcw size={15}/> PLAY AGAIN</button></div></div></section>}
+    <footer className="game-footer"><span>ROSHENI BOLONNE <i>{'✦'}</i> PORTFOLIO QUEST</span><span>WANDER WITH CURIOSITY <b>{'—'}</b> BUILD WITH PURPOSE</span></footer>
+  </main>;
+}
+
+function chapterTitle(id: StopId) {
+  const titles: Record<StopId, string> = { about: "The Explorer’s Origin", experience: 'The First Field Mission', projects: 'Artifacts & Inventions', skills: "The Toolkeeper’s Pack", achievements: 'The Hall of Banners', certifications: 'The Learning Archive', contact: 'Send a Message', resume: 'The Grand Treasure' };
+  return titles[id];
+}
+
+function ChapterBody({ id, onOpenProject }: { id: StopId; onOpenProject: (project: Project) => void }) {
+  if (id === 'about') return <div className="chapter-columns"><article className="lore-card"><span className="card-label"><MapPin size={13}/> MORATUWA, SRI LANKA</span><p className="about-quote">"{profile.tagline}"</p><p className="lore-copy">{profile.bio}</p></article><section className="chapter-side"><h2><GraduationCap size={17}/> EDUCATION FOUND</h2>{education.map((item) => <article className="data-card" key={item.title}><small>{item.period}</small><strong>{item.title}</strong><span>{item.place}</span><i>{item.detail}</i></article>)}</section></div>;
+  if (id === 'experience') return <article className="experience-treasure"><span className="card-label"><BriefcaseBusiness size={13}/> CURRENT QUEST · INTERNSHIP</span><div className="work-stamp">NOW</div><h2>Software Engineering Intern</h2><h3>PeoplesHR</h3><p>Building practical software engineering experience at PeoplesHR alongside my Information Technology degree and Artificial Intelligence specialization.</p><div className="xp-reward">{'✦'} FIELD EXPERIENCE ADDED TO JOURNAL</div></article>;
+  if (id === 'projects') return <div className="project-treasure-grid">{projects.map((project, index) => <ProjectTreasure key={project.id} project={project} index={index} onOpen={() => onOpenProject(project)}/>)}</div>;
+  if (id === 'skills') return <div className="skill-pack-grid">{skillRooms.map((room) => <article className="skill-pack" key={room.name}><div className="pack-heading"><span>{room.icon}</span><h2>{room.name}</h2></div>{skills.filter((group) => room.categories.includes(group.category)).map((group) => <div className="pack-group" key={group.category}><h3>{group.category}</h3><div className="skill-loot">{group.items.map(([name]) => <span key={name}>{name}</span>)}</div></div>)}</article>)}</div>;
+  if (id === 'achievements') return <div className="badge-grid">{achievements.map((item) => <article className="badge-card" key={item.name}><span className="badge-star">{'★'}</span><span className={`rarity rarity-${item.rarity.toLowerCase()}`}>{item.rarity}</span><h2>{item.name}</h2><p>{item.detail}</p></article>)}</div>;
+  if (id === 'certifications') return <div className="archive-content"><div className="cert-grid">{certifications.map((item) => <article className="cert-treasure" key={item.name}><span className="cert-seal">{'◇'}</span><small>{item.year}</small><h2>{item.name}</h2><p>{item.issuer}</p></article>)}</div><a className="map-link" href="https://www.linkedin.com/in/roshenibolonne/details/certifications/" target="_blank" rel="noreferrer">VIEW CERTIFICATES ON LINKEDIN <ArrowUpRight size={14}/></a></div>;
+  if (id === 'contact') return <div className="contact-treasure"><p>Every good expedition starts with a conversation. Find me here:</p><div className="contact-loot">{contacts.map((contact) => <a key={contact.label} href={contact.href} target={contact.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"><span>{contact.label === 'Email' ? <Mail size={17}/> : contact.label === 'GitHub' ? <Github size={17}/> : contact.label === 'Phone' ? <Phone size={17}/> : <ArrowUpRight size={17}/>}</span><small>{contact.label}</small><strong>{contact.value}</strong><ArrowUpRight className="contact-arrow" size={14}/></a>)}</div></div>;
+  return <div className="resume-treasure"><div className="resume-art"><ScrollText size={70}/><Sparkles className="resume-spark" size={20}/></div><div><span className="card-label">FINAL REWARD · PORTABLE COPY</span><h2>Every chapter,<br/>one document.</h2><p>Rosheni's r{'é'}sum{'é'} is the grand treasure at the end of the trail. Open it or save a copy for later.</p><a className="game-button game-button-gold" href="/ROSHENI_BOLONNE_CV.pdf" target="_blank" rel="noreferrer">OPEN R{'É'}SUM{'É'} <ArrowUpRight size={16}/></a></div></div>;
+}
+
+function ProjectTreasure({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  return <button type="button" className="project-loot" onClick={onOpen} aria-label={`Open full project journal for ${project.name}`}><span className="project-index">ARTIFACT {String(index + 1).padStart(2,'0')}</span><span className="project-cover"><img src={project.cover} alt="" loading="lazy"/><i>{project.status}</i></span><span className="project-heading"><strong>{project.name}</strong><small>{project.sub}</small></span><span className="project-open-cue">OPEN PROJECT JOURNAL <ArrowRight size={14}/></span></button>;
+}
+
+function ProjectPage({ project, onBack }: { project: Project; onBack: () => void }) {
+  return <section className="project-page" aria-label={`${project.name} project details`}><header className="project-page-top"><button type="button" onClick={onBack}><ArrowRight size={15}/> BACK TO PROJECT TREASURES</button><span>FIELD JOURNAL · {project.id.toUpperCase()}</span></header><div className="project-page-content"><div className="project-page-hero"><div className="project-page-cover"><img src={project.cover} alt={`${project.name} project cover`}/><span>{project.status}</span></div><div className="project-page-title"><span className="chapter-eyebrow">ARTIFACT RECOVERED · {project.sub.toUpperCase()}</span><h1>{project.name}</h1><p>PROJECT {project.id.toUpperCase()} · PORTFOLIO FIELD NOTES</p></div></div><article className="project-journal-card"><span className="card-label"><ScrollText size={14}/> PROJECT DESCRIPTION</span><p>{project.desc}</p>{project.sourceNote && <p className="source-note">{project.sourceNote}</p>}</article><section className="project-tech-card"><h2><Wrench size={16}/> TECH STACK USED</h2>{project.tech.length ? <div className="project-tech-loot">{project.tech.map((tech) => <span key={tech}>{tech}</span>)}</div> : <p>No technology stack is listed because the repository README was unavailable when reviewed.</p>}</section><div className="project-page-actions">{project.deployment && <a className="game-button game-button-gold" href={project.deployment} target="_blank" rel="noreferrer">{project.deploymentLabel ?? 'OPEN LIVE DEPLOYMENT'} <ArrowUpRight size={16}/></a>}<a className="game-button game-button-quiet" href={project.github} target="_blank" rel="noreferrer"><Github size={16}/> VIEW ON GITHUB <ArrowUpRight size={14}/></a></div></div></section>;
 }
 
 export default App;
