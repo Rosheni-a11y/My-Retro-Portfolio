@@ -21,57 +21,59 @@ export type Project = {
   github: string;
   deployment: string | null;
   deploymentLabel?: string;
+  apk?: { href: string; label: string };
   sourceNote?: string;
 };
 
 export const projects: Project[] = [
   {
     id: 'field-quest', name: "Rosheni’s Field Quest", sub: 'Interactive Pixel-Art Portfolio Treasure Hunt', status: 'Featured Portfolio Experience',
-    tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Lucide React'],
-    desc: "A one-page retro pixel-art portfolio adventure. Explore a hand-crafted map with a walking character, unlock chapters about Rosheni’s journey, explore project journals, and claim the résumé as the final treasure.",
+    tech: ['React 18', 'TypeScript', 'Vite 6', 'Hand-written CSS', 'Lucide React'],
+    desc: "A one-page retro pixel-art portfolio adventure. A pixel explorer walks a hand-drawn map of eight treasure stops; opening each chest unlocks a chapter of Rosheni’s journey, from her move out of Biology A/Ls to her project journals. Discovered stops stay open for revisiting, and the final chest holds her résumé.",
     cover: '/projects/field-quest-cover.svg', github: 'https://github.com/Rosheni-a11y/My-Retro-Portfolio',
-    deployment: 'https://roshenios95.vercel.app', deploymentLabel: 'Open treasure-hunt portfolio',
+    deployment: 'https://roshenios95.vercel.app/', deploymentLabel: 'Open treasure-hunt portfolio',
   },
   {
     id: 'studybuddy', name: 'StudyBuddy AI', sub: 'Agentic RAG Study Assistant', status: 'Live demo available',
-    tech: ['React · Vite · Three.js', 'Flask · Gradio', 'LangChain · ChromaDB', 'all-MiniLM-L6-v2', 'Qwen 3.8 27B · Groq', 'Firebase Auth · Firestore', 'Hugging Face Spaces'],
-    desc: 'An agentic RAG study assistant for lecture PDFs: upload multiple documents, ask questions grounded in notes, and generate quizzes, flashcards, or summaries with source citations. The README also documents Google sign-in, private per-user notes, saved chat history, ChromaDB persistence, and a Three.js landing experience.',
+    tech: ['React · Vite · Three.js', 'Flask · Gradio', 'LangChain · ChromaDB', 'all-MiniLM-L6-v2 (ONNX)', 'Qwen 3.8 27B · Groq', 'Firebase Auth · Firestore', 'Vercel · Hugging Face Spaces'],
+    desc: 'An agentic RAG study assistant for lecture PDFs. Upload several documents and ask questions answered only from your own notes, with citations showing which passages each answer came from. An agent layer routes requests across six tools covering Q&A, MCQ quiz generation, summaries, flashcards, and adaptive explanations. Google sign-in keeps each user’s notes private through ChromaDB metadata filtering, and chat history is saved to Firestore.',
     cover: '/projects/studybuddy-cover.svg',
-    github: 'https://github.com/Rosheni-a11y/studybuddy-ai', deployment: 'https://studybuddy-ai.vercel.app/', deploymentLabel: 'Open live demo',
+    github: 'https://github.com/Rosheni-a11y/studybuddy-ai', deployment: 'https://studybuddy-ai-sigma-lac.vercel.app/', deploymentLabel: 'Open live demo',
   },
   {
     id: 'ecocycle', name: 'EcoCycle', sub: 'AI-Assisted Waste-Pickup Platform', status: 'Community & sustainability',
-    tech: ['React · Vite · Leaflet', 'Flutter · flutter_map', 'ASP.NET Core 8 · EF Core · Npgsql', 'Python · FastAPI', 'Supabase · PostgreSQL · Auth · Storage', 'OpenAI GPT-4o-mini'],
-    desc: 'A resident, collector, and council waste-pickup platform. Residents submit photo-backed pickups; four AI agents classify and route requests while rule checks flag risky cases for admin approval. Collectors manage mapped routes, and residents earn reward points when pickups are completed. The README covers both the React web client and Flutter mobile app.',
+    tech: ['React 19 · Vite · Leaflet', 'Flutter · flutter_map', 'ASP.NET Core 8 · EF Core · Npgsql', 'Python · FastAPI', 'Supabase · PostgreSQL · Auth · Storage', 'OpenAI gpt-4o-mini'],
+    desc: 'A waste-pickup platform serving residents, collectors, and council admins. Residents book a pickup with a photo, and a pipeline of four AI agents classifies the waste, applies business rules, and selects a collector and day, pausing anything risky for admin approval. Collectors work mapped routes on web or mobile and mark stops collected, which completes the pickup and awards reward points in one step. Zone outlines are enforced, so a pin dropped outside the chosen zone is refused.',
     cover: '/projects/ecocycle-cover.svg',
     github: 'https://github.com/DevDilshan/EcoCycle-Webapp', deployment: 'https://eco-cycle-webapp.vercel.app/',
   },
   {
     id: 'drowsy-guard', name: 'Drowsy Guard', sub: 'Mobile Driver-Safety App', status: 'API deployed · mobile app',
-    tech: ['Flutter · Dart', 'Google ML Kit', 'FastAPI', 'SQLite', 'Render'],
-    desc: "A Flutter driver-safety app that uses the front camera and on-device face cues to detect prolonged eye closure, head tilt or nodding, yawning, and loss of face tracking. It issues escalating sound, visual, and vibration alerts, groups events into trip sessions, and provides trip history. An optional FastAPI backend supports frame analysis and SQLite event storage.",
+    tech: ['Flutter · Dart', 'Google ML Kit', 'FastAPI · Python', 'SQLite · SQLAlchemy async', 'Render', 'GitHub Actions'],
+    desc: "A Flutter driver-safety app that watches the driver’s face through the front camera using on-device Google ML Kit. It detects prolonged eye closure, head tilt, turning, nodding off, yawning, and loss of face tracking, then issues escalating warning and danger alerts with sound, colour, and vibration. A drowsiness state machine with hysteresis and smoothing reduces false alarms, and events are grouped into trip sessions with expandable trip history. An optional FastAPI backend stores events in SQLite and supports server-side frame analysis.",
     cover: '/projects/drowsy-guard-cover.svg',
-    github: 'https://github.com/Rosheni-a11y/drowsy-guard', deployment: 'https://drowsy-guard-mmxw.onrender.com', deploymentLabel: 'Open deployed API',
+    github: 'https://github.com/Rosheni-a11y/drowsy-guard', deployment: 'https://drowsy-guard-mmxw.onrender.com/docs', deploymentLabel: 'Open deployed API docs',
+    apk: { href: '/app-release.apk', label: 'DOWNLOAD ANDROID APK' },
   },
   {
     id: 'resume', name: 'AI Resume Analyzer', sub: 'NLP · Resume-to-Role Matching', status: 'AI & career tools',
-    tech: ['Python', 'Flask', 'PyPDF2', 'spaCy', 'scikit-learn', 'React · Vite'],
-    desc: "A web app that parses a PDF résumé and compares it with a pasted job description using a curated database of 300+ skills, abbreviation-aware matching, and TF-IDF cosine similarity. It returns a match score, matching and missing keywords, and practical improvement suggestions.",
+    tech: ['Python · Flask', 'PyPDF2', 'spaCy', 'scikit-learn (TF-IDF)', 'React · Vite'],
+    desc: "A web app that scores how well a résumé matches a job description. It extracts text from an uploaded PDF with PyPDF2, then compares it against a curated database of over 300 technical and professional skills using abbreviation-aware matching that recognises pairs like NLP and Natural Language Processing. It returns a colour-coded match score, matching and missing keywords as visual chips, and actionable improvement suggestions, with TF-IDF cosine similarity as a secondary semantic score.",
     cover: '/projects/resume-analyzer-cover.svg',
     github: 'https://github.com/Rosheni-a11y/AI-Resume-Analyzer', deployment: null,
   },
   {
-    id: 'jewelry', name: 'Jewelry Sales Prediction', sub: 'Jewelry Retail · Sales Forecasting', status: 'README unavailable · dev branch',
-    tech: [],
-    desc: "No README was available on the requested dev branch or the repository’s default branch when checked, so this portfolio does not guess the project summary or technology stack. Open the repository to inspect its source.",
+    id: 'jewelry', name: 'Jewelry Sales Prediction', sub: 'Jewelry Retail · Sales Forecasting', status: 'Retail forecasting · team project',
+    tech: ['React · Vite · TypeScript', 'Tailwind CSS · Radix UI', 'Recharts', 'Node.js · Express', 'MongoDB · Mongoose', 'Python · Flask', 'scikit-learn · pandas'],
+    desc: "A jewellery retail platform with a sales-forecasting model attached. A React storefront and admin dashboard sit on an Express and MongoDB backend, while a separate Flask service loads a trained scikit-learn pipeline to predict sales. Its endpoints return per-item and whole-catalogue forecasts, and generate market insights and stock recommendations from recent sales pulled from MongoDB.",
     cover: '/projects/jewelry-cover.svg',
-    github: 'https://github.com/DevDilshan/Jewelry-Sales-Prediction/tree/dev', deployment: 'https://beceff.vercel.app/shop',
-    sourceNote: 'README not found on the requested dev branch or default branch at review time.',
+    github: 'https://github.com/DevDilshan/Jewelry-Sales-Prediction', deployment: 'https://beceff.vercel.app/',
+    sourceNote: 'This repository has no README; the summary and stack were derived from the dev-branch dependency files and ml_model source.',
   },
   {
     id: 'emotion', name: 'Real-Time Emotion Detection System', sub: 'Computer Vision · CNN', status: 'Computer vision project',
     tech: ['Python', 'OpenCV', 'TensorFlow / Keras', 'CNN', 'NumPy'],
-    desc: 'A webcam-based facial-expression recognizer that detects faces and classifies seven emotions in real time. Its CNN is trained on FER-2013; OpenCV handles webcam capture and face detection, and predictions are smoothed to reduce label flicker. The README reports approximately 56% validation accuracy on FER-2013.',
+    desc: 'A webcam-based facial-expression recogniser that detects faces and classifies each into one of seven emotions in real time. The CNN stacks three convolutional blocks with batch normalisation, max pooling, and dropout, trained on FER-2013 with on-the-fly augmentation and class weights to counter dataset imbalance. OpenCV handles capture and Haar Cascade face detection, and predictions are smoothed across recent frames so labels stay steady instead of flickering. The README reports approximately 56% validation accuracy on FER-2013.',
     cover: '/projects/emotion-cover.svg',
     github: 'https://github.com/Rosheni-a11y/Real-Time-Emotion-Detection', deployment: null,
   },
